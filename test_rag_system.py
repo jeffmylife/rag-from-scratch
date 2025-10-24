@@ -123,6 +123,38 @@ class TestVectorStore:
         assert stats["num_documents"] == 2
         assert stats["embedding_dim"] == 3
         assert stats["storage_path"] == "test.pkl"
+    
+    def test_search_with_threshold(self):
+        store = VectorStore()
+        docs = ["doc1", "doc2", "doc3"]
+        embeddings = [
+            np.array([1.0, 0.0, 0.0]),
+            np.array([0.9, 0.1, 0.0]),
+            np.array([0.0, 1.0, 0.0])
+        ]
+        
+        store.add_documents(docs, embeddings)
+        
+        query_emb = np.array([1.0, 0.0, 0.0])
+        results = store.search(query_emb, top_k=5, threshold=0.85)
+        
+        assert len(results) == 2
+        assert all(score >= 0.85 for _, score, _ in results)
+    
+    def test_search_threshold_filters_all(self):
+        store = VectorStore()
+        docs = ["doc1", "doc2"]
+        embeddings = [
+            np.array([0.1, 0.0, 0.0]),
+            np.array([0.0, 0.1, 0.0])
+        ]
+        
+        store.add_documents(docs, embeddings)
+        
+        query_emb = np.array([1.0, 0.0, 0.0])
+        results = store.search(query_emb, top_k=5, threshold=0.9)
+        
+        assert len(results) == 0
 
 
 class TestEmbeddingService:

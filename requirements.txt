@@ -3,3 +3,5 @@ litellm
 google-genai
 numpy
 pytest
+rich
+click

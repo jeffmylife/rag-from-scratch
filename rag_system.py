@@ -20,12 +20,12 @@ class RAGSystem:
         embeddings = self.embedding_service.embed_texts(documents)
         self.vector_store.add_documents(documents, embeddings, metadata)
     
-    def search(self, query: str, top_k: int = 5) -> List[Tuple[str, float, dict]]:
+    def search(self, query: str, top_k: int = 5, threshold: float = 0.0) -> List[Tuple[str, float, dict]]:
         query_embedding = self.embedding_service.embed_query(query)
-        return self.vector_store.search(query_embedding, top_k)
+        return self.vector_store.search(query_embedding, top_k, threshold)
     
-    def query(self, question: str, top_k: int = 3, chat_history: Optional[List[Dict[str, str]]] = None) -> Tuple[str, List[Tuple[str, float, dict]]]:
-        results = self.search(question, top_k)
+    def query(self, question: str, top_k: int = 3, threshold: float = 0.0, chat_history: Optional[List[Dict[str, str]]] = None) -> Tuple[str, List[Tuple[str, float, dict]]]:
+        results = self.search(question, top_k, threshold)
         
         context_documents = [doc for doc, score, meta in results]
         

@@ -22,17 +22,23 @@ class VectorStore:
             metadata = [{} for _ in documents]
         self.metadata.extend(metadata)
     
-    def search(self, query_embedding: np.ndarray, top_k: int = 5) -> List[Tuple[str, float, dict]]:
+    def search(self, query_embedding: np.ndarray, top_k: int = 5, threshold: float = 0.0) -> List[Tuple[str, float, dict]]:
         if not self.embeddings:
             return []
         
         similarities = [self._cosine_similarity(query_embedding, emb) for emb in self.embeddings]
         
-        top_indices = np.argsort(similarities)[-top_k:][::-1]
+        filtered_indices = [i for i, sim in enumerate(similarities) if sim >= threshold]
+        
+        if not filtered_indices:
+            return []
+        
+        filtered_similarities = [similarities[i] for i in filtered_indices]
+        sorted_indices = np.argsort(filtered_similarities)[::-1][:top_k]
         
         results = [
-            (self.documents[i], similarities[i], self.metadata[i])
-            for i in top_indices
+            (self.documents[filtered_indices[i]], filtered_similarities[i], self.metadata[filtered_indices[i]])
+            for i in sorted_indices
         ]
         
         return results
